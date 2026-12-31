@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -52,17 +51,24 @@ function App() {
   }, []);
 
   // Calculate warranty expiry date
+  // Handles leap-year dates correctly
   const calculateExpiryDate = (date, years) => {
     const [year, month, day] = date.split("-").map(Number);
 
-    const expiry = new Date(year, month - 1, day);
-    expiry.setFullYear(expiry.getFullYear() + Number(years));
+    const expiryYear = year + Number(years);
 
-    const expiryYear = expiry.getFullYear();
-    const expiryMonth = String(expiry.getMonth() + 1).padStart(2, "0");
-    const expiryDay = String(expiry.getDate()).padStart(2, "0");
+    const lastDayOfMonth = new Date(
+      expiryYear,
+      month,
+      0
+    ).getDate();
 
-    return `${expiryYear}-${expiryMonth}-${expiryDay}`;
+    const expiryDay = Math.min(day, lastDayOfMonth);
+
+    const expiryMonth = String(month).padStart(2, "0");
+    const formattedDay = String(expiryDay).padStart(2, "0");
+
+    return `${expiryYear}-${expiryMonth}-${formattedDay}`;
   };
 
   // Check warranty status
